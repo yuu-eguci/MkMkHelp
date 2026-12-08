@@ -62,16 +62,10 @@ def main() -> None:
             # NOTE: 連続アクセスをやめようか。
             sleep(0.5)
 
-            if '401 Error - Unauthorized Access' in html:
+            if "401 Error - Unauthorized Access" in html:
                 logger.error(f"[{idx}] アクセスが拒否 (401) されました: {search_url}")
                 df_sub.at[idx, "jn_memo"] = "拒否されたわ401。ｱﾁｬｰ!"
                 continue
-
-            # デバッグ用に HTML をファイルに保存します。
-            # debug_filename = "debug_output.html"
-            # with open(debug_filename, "w", encoding="utf-8") as f:
-            #     f.write(html)
-            # logger.info(f"デバッグ用 HTML を保存: {debug_filename}")
 
             # HTML から検索結果の一覧を取得する
             search_results = jn.parse_search_results(html)
@@ -98,12 +92,12 @@ def main() -> None:
             else:
                 logger.warning(f"[{idx}] 最適な一致が見つからなかった。")
                 df_sub.at[idx, "jn_memo"] = "なんかこれは見つからなかったわ。検索 URL つけたからそれ見てみて。"
-
-            # NOTE: 無効なときがたくさんあるから、処理ごとに保存することにした。
-            df_sub.to_csv(output_csv, index=False, encoding="utf_8_sig")
         except Exception as e:
             df_sub.at[idx, "jn_memo"] = f"なんかエラー起きたわ: {str(e)}"
             logger.error(f"[{idx}] 処理中にエラー: {e}")
+        finally:
+            # NOTE: 無効なときがたくさんあるから、 401 やエラーの行も含めて処理ごとに保存する。
+            df_sub.to_csv(output_csv, index=False, encoding="utf_8_sig")
 
         # 進捗を表示。
         shared.show_progress_with_name(idx + 1, len(df_sub), row["name"])
